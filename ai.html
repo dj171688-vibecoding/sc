@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 職涯大變身鏡</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom scrollbar to match theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2c9096;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3cb0b7;
+        }
+
+        /* Scanline animation for AI generating */
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        .laser-line {
+            animation: scan 3s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-[#0f2a2d] via-[#1a4448] to-[#0f2a2d] text-gray-100 min-h-screen font-sans flex flex-col justify-between">
+
+    <!-- Header Section -->
+    <header class="py-6 px-4 text-center border-b border-teal-900/50 bg-[#143b3f]/80 backdrop-blur-md sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-teal-500/20 rounded-xl border border-teal-400/30 text-teal-300">
+                    <i class="fa-solid fa-wand-magic-sparkles text-2xl animate-pulse"></i>
+                </div>
+                <div class="text-left">
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-wider bg-gradient-to-r from-teal-300 via-emerald-300 to-teal-400 bg-clip-text text-transparent">
+                        AI 職涯大變身鏡
+                    </h1>
+                    <p class="text-xs md:text-sm text-teal-200/75">
+                        上傳 4:3 個人照 ➔ 選擇想轉職的職位 ➔ AI 實時編織制服並對比！
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Controls / Mode Selectors -->
+            <div class="flex flex-wrap gap-2 bg-black/30 p-1.5 rounded-xl border border-teal-900/50">
+                <button id="btn-slider" onclick="switchMode('slider')" class="mode-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 bg-teal-600 text-white shadow-lg shadow-teal-950">
+                    <i class="fa-solid fa-arrows-left-right"></i> 拖曳對比
+                </button>
+                <button id="btn-morph" onclick="switchMode('morph')" class="mode-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 text-teal-300 hover:bg-teal-950/40">
+                    <i class="fa-solid fa-shuffle"></i> 一鍵變身
+                </button>
+                <button id="btn-side" onclick="switchMode('side')" class="mode-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 text-teal-300 hover:bg-teal-950/40">
+                    <i class="fa-solid fa-columns"></i> 左右並排
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Image Interaction Canvas (8 Columns) -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+            
+            <!-- Custom Image Uploader & AI Magic Trigger Console -->
+            <div class="bg-gradient-to-r from-[#113135] to-[#0e272a] p-5 rounded-3xl border border-teal-500/30 shadow-lg">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-teal-900/50 pb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-emerald-500/20 text-emerald-300 p-1.5 rounded-lg border border-emerald-500/30 text-xs font-bold">
+                            <i class="fa-solid fa-crop"></i> 智慧裁剪
+                        </span>
+                        <h3 class="text-sm font-bold text-teal-100">核心流程：職涯變身控制台 (請以 4:3 格式上傳)</h3>
+                    </div>
+                    <button onclick="restoreDefaults()" class="text-xs bg-slate-800 hover:bg-slate-700 text-teal-300 border border-teal-800 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i> 恢復預設家族變身照
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4 items-stretch">
+                    <!-- Step 1: Before Uploader -->
+                    <div onclick="triggerUpload('before')" class="group relative border-2 border-dashed border-teal-800/60 hover:border-teal-400 bg-black/20 hover:bg-teal-950/20 p-4 rounded-2xl flex items-center justify-center gap-3 cursor-pointer transition-all duration-300">
+                        <div class="w-12 h-12 bg-teal-900/40 group-hover:bg-teal-500/20 rounded-xl flex items-center justify-center text-teal-400 transition-colors">
+                            <i class="fa-solid fa-image text-xl"></i>
+                        </div>
+                        <div class="text-left flex-grow">
+                            <div class="text-xs font-bold text-teal-200">第一步：上傳個人相片</div>
+                            <div id="before-fileName" class="text-[10px] text-gray-400 truncate max-w-[130px]">自動裁切 4:3</div>
+                        </div>
+                        <input type="file" id="file-before" accept="image/*" class="hidden" onchange="handleFileChange(this)">
+                    </div>
+
+                    <!-- Step 2: AI Magic Transform Button -->
+                    <div>
+                        <button id="btn-ai-generate" onclick="startAiTransformation()" class="w-full h-full bg-gradient-to-r from-teal-500 via-emerald-400 to-teal-600 hover:from-teal-400 hover:to-emerald-500 text-slate-950 font-black py-4 px-4 rounded-2xl shadow-lg shadow-teal-500/20 flex items-center justify-center gap-3 transition-all duration-300 transform active:scale-95">
+                            <i class="fa-solid fa-wand-magic-sparkles text-lg animate-bounce"></i>
+                            <div class="text-left">
+                                <span class="block text-sm font-extrabold tracking-wide">第二步：啟動變身</span>
+                                <span id="btn-ai-subtitle" class="block text-[10px] opacity-80">請先選取右側職位卡</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Step 3: Download Transformed Image Button -->
+                    <div>
+                        <button id="btn-download" onclick="downloadTransformedImage()" class="w-full h-full bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-800 text-teal-300 border border-teal-500/30 hover:border-teal-400 font-extrabold py-4 px-4 rounded-2xl shadow-lg transition-all duration-300 flex items-center justify-center gap-3 transform active:scale-95">
+                            <i class="fa-solid fa-download text-lg text-teal-400"></i>
+                            <div class="text-left">
+                                <span class="block text-sm font-extrabold tracking-wide">第三步：下載變身照</span>
+                                <span class="block text-[10px] text-teal-300/60">儲存 PNG 高清影像</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Step 4: Download Career Report Button -->
+                    <div>
+                        <button id="btn-download-report-main" onclick="downloadCareerReport()" class="w-full h-full bg-gradient-to-r from-emerald-900 to-teal-900 hover:from-emerald-800 hover:to-teal-800 text-emerald-200 border border-emerald-500/30 hover:border-emerald-400 font-extrabold py-4 px-4 rounded-2xl shadow-lg transition-all duration-300 flex items-center justify-center gap-3 transform active:scale-95">
+                            <i class="fa-solid fa-file-word text-lg text-emerald-400 animate-pulse"></i>
+                            <div class="text-left">
+                                <span class="block text-sm font-extrabold tracking-wide text-white">第四步：下載報告</span>
+                                <span class="block text-[10px] text-emerald-300/80">儲存 Google 文件格式</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Container Box -->
+            <div class="relative bg-black/40 p-4 rounded-3xl border border-teal-900/50 shadow-2xl overflow-hidden group">
+                
+                <!-- Info overlay -->
+                <div class="absolute top-6 left-6 z-30 bg-black/70 backdrop-blur-md text-xs px-3 py-1.5 rounded-full border border-teal-500/30 text-teal-300 pointer-events-none transition-opacity duration-300 group-hover:opacity-100 opacity-80 flex items-center gap-1.5">
+                    <i class="fa-solid fa-info-circle animate-bounce"></i>
+                    <span id="guide-text">滑動中央分隔線，或點選右側職業卡！</span>
+                </div>
+
+                <!-- 1. Slider Mode Viewport -->
+                <div id="view-slider" class="relative w-full aspect-[2.23/1] bg-slate-900 rounded-2xl overflow-hidden shadow-inner select-none cursor-ew-resize transition-all duration-500">
+                    <!-- Before Image (Original) -->
+                    <img id="img-before" src="image.png" class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" alt="Before">
+                    
+                    <!-- After Image (Modified/Professional) -->
+                    <div id="after-clip-container" class="absolute inset-y-0 left-0 right-0 overflow-hidden" style="width: 50%;">
+                        <img id="img-after" src="http://googleusercontent.com/image_generation_content/0" class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" alt="After">
+                    </div>
+
+                    <!-- Slider Handle Line -->
+                    <div id="slider-line" class="absolute inset-y-0 w-1 bg-gradient-to-b from-teal-400 via-white to-emerald-400 flex items-center justify-center shadow-[0_0_15px_rgba(45,212,191,0.6)]" style="left: 50%;">
+                        <div class="w-10 h-10 bg-gradient-to-tr from-teal-500 to-emerald-400 rounded-full flex items-center justify-center shadow-lg border-2 border-white text-white select-none pointer-events-none">
+                            <i class="fa-solid fa-arrows-left-right text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- AI Generating Loading Overlay (Super Cool Scanner) -->
+                    <div id="ai-loading-overlay" class="hidden absolute inset-0 bg-slate-950/90 z-40 flex flex-col items-center justify-center p-6 text-center">
+                        <!-- Hologram Scanner Box -->
+                        <div class="relative w-64 h-36 border border-teal-500/30 bg-teal-950/20 rounded-xl overflow-hidden mb-6 flex items-center justify-center">
+                            <!-- Sweeping Laser -->
+                            <div class="laser-line absolute left-0 right-0 h-0.5 bg-cyan-400 shadow-[0_0_15px_#22d3ee] z-10"></div>
+                            
+                            <!-- Inside Icon -->
+                            <div class="text-teal-400/30 text-5xl">
+                                <i class="fa-solid fa-robot animate-pulse"></i>
+                            </div>
+                        </div>
+
+                        <!-- Progress Text -->
+                        <h4 class="text-lg font-black text-teal-300 tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-atom animate-spin"></i>
+                            <span id="ai-status-title">AI 平行宇宙調幅中...</span>
+                        </h4>
+                        <p id="ai-status-subtitle" class="text-xs text-gray-400 mt-2 max-w-md">
+                            正在分析您上傳照片的特徵，並為其裁縫專屬的精緻制服配件。
+                        </p>
+
+                        <!-- Progress Bar container -->
+                        <div class="w-64 bg-slate-800 rounded-full h-2 mt-4 overflow-hidden border border-teal-900">
+                            <div id="ai-progress-fill" class="bg-gradient-to-r from-teal-400 to-emerald-400 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Spotlights (Hotspots for default family photo) -->
+                    <div id="hotspot-group" class="transition-opacity duration-300">
+                        <div onclick="focusRole(0)" class="absolute bottom-[20%] left-[12%] w-10 h-10 bg-teal-500/40 hover:bg-teal-500/80 border border-teal-300 rounded-full flex items-center justify-center text-white cursor-pointer transition-all duration-300 animate-bounce shadow-lg z-20">
+                            <i class="fa-solid fa-utensils text-sm"></i>
+                        </div>
+                        <div onclick="focusRole(1)" class="absolute bottom-[20%] left-[27%] w-10 h-10 bg-teal-500/40 hover:bg-teal-500/80 border border-teal-300 rounded-full flex items-center justify-center text-white cursor-pointer transition-all duration-300 animate-bounce shadow-lg z-20" style="animation-delay: 0.2s">
+                            <i class="fa-solid fa-clipboard-user text-sm"></i>
+                        </div>
+                        <div onclick="focusRole(2)" class="absolute bottom-[20%] left-[42%] w-10 h-10 bg-teal-500/40 hover:bg-teal-500/80 border border-teal-300 rounded-full flex items-center justify-center text-white cursor-pointer transition-all duration-300 animate-bounce shadow-lg z-20" style="animation-delay: 0.4s">
+                            <i class="fa-solid fa-pump-soap text-sm"></i>
+                        </div>
+                        <div onclick="focusRole(3)" class="absolute bottom-[20%] left-[57%] w-10 h-10 bg-teal-500/40 hover:bg-teal-500/80 border border-teal-300 rounded-full flex items-center justify-center text-white cursor-pointer transition-all duration-300 animate-bounce shadow-lg z-20" style="animation-delay: 0.6s">
+                            <i class="fa-solid fa-barcode text-sm"></i>
+                        </div>
+                        <div onclick="focusRole(4)" class="absolute bottom-[20%] left-[72%] w-10 h-10 bg-teal-500/40 hover:bg-teal-500/80 border border-teal-300 rounded-full flex items-center justify-center text-white cursor-pointer transition-all duration-300 animate-bounce shadow-lg z-20" style="animation-delay: 0.8s">
+                            <i class="fa-solid fa-credit-card text-sm"></i>
+                        </div>
+                        <div onclick="focusRole(5)" class="absolute bottom-[20%] left-[87%] w-10 h-10 bg-teal-500/40 hover:bg-teal-500/80 border border-teal-300 rounded-full flex items-center justify-center text-white cursor-pointer transition-all duration-300 animate-bounce shadow-lg z-20" style="animation-delay: 1.0s">
+                            <i class="fa-solid fa-bell-concierge text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Morph Mode Viewport -->
+                <div id="view-morph" class="hidden relative w-full aspect-[2.23/1] bg-slate-900 rounded-2xl overflow-hidden shadow-inner select-none transition-all duration-500">
+                    <img src="image.png" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700" id="morph-img-before" alt="Original">
+                    <img src="http://googleusercontent.com/image_generation_content/0" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 opacity-0" id="morph-img-after" alt="Modified">
+                    
+                    <!-- Floating Switch Button -->
+                    <button onclick="toggleMorph()" class="absolute bottom-6 right-6 bg-teal-500 hover:bg-teal-400 text-slate-900 px-5 py-3 rounded-2xl font-bold shadow-lg shadow-teal-500/30 flex items-center gap-2 transition-all active:scale-95 z-30">
+                        <i class="fa-solid fa-shuffle"></i> 一鍵切換身分
+                    </button>
+                    <!-- Status Badge -->
+                    <div id="morph-badge" class="absolute bottom-6 left-6 bg-black/80 border border-teal-500/50 backdrop-blur-md px-4 py-2 rounded-xl text-sm text-teal-300 font-semibold transition-all">
+                        目前狀態：🍽️ 溫馨家庭聚餐
+                    </div>
+                </div>
+
+                <!-- 3. Side-by-Side Mode Viewport -->
+                <div id="view-side" class="hidden flex flex-col md:flex-row gap-4 w-full rounded-2xl overflow-hidden">
+                    <div class="flex-1 relative aspect-[2.23/1] md:aspect-[1.5/1] rounded-xl overflow-hidden border border-teal-800/30">
+                        <div class="absolute top-3 left-3 bg-black/70 px-3 py-1 rounded text-xs font-semibold text-teal-300 z-10">對比前 (Before)</div>
+                        <img id="side-img-before" src="image.png" class="w-full h-full object-cover" alt="Original">
+                    </div>
+                    <div class="flex-1 relative aspect-[2.23/1] md:aspect-[1.5/1] rounded-xl overflow-hidden border border-teal-800/30">
+                        <div class="absolute top-3 left-3 bg-teal-500 text-slate-950 px-3 py-1 rounded text-xs font-bold z-10">對比後 (After)</div>
+                        <img id="side-img-after" src="http://googleusercontent.com/image_generation_content/0" class="w-full h-full object-cover" alt="Modified">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Controller Helpers -->
+            <div class="flex items-center justify-between bg-[#143b3f]/40 p-4 rounded-2xl border border-teal-900/30">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs bg-teal-900/80 text-teal-300 px-2.5 py-1 rounded-md font-semibold">運作狀態</span>
+                    <span class="text-xs text-teal-200" id="tip-text">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> 系統就緒。請上傳照片並在右側點選您的夢想職業！
+                    </span>
+                </div>
+                <div id="active-spotlight-info" class="text-xs text-teal-300/80 font-medium">
+                    拖曳滑桿，看細節在指尖魔法般變換。
+                </div>
+            </div>
+        </section>
+
+        <!-- Role Specifications Sidebar (4 Columns) -->
+        <section class="lg:col-span-4 flex flex-col gap-4">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-xl font-bold text-teal-300 flex items-center gap-2">
+                    <i class="fa-solid fa-address-card"></i> 選擇欲變身的職業
+                </h2>
+                <button onclick="toggleSidebarView()" id="btn-toggle-sidebar" class="text-xs text-teal-400 hover:text-white transition-colors bg-teal-950/40 px-2.5 py-1 rounded-lg border border-teal-800/40">
+                    <i class="fa-solid fa-eye-slash"></i> 隱藏名單
+                </button>
+            </div>
+
+            <div id="sidebar-role-container" class="flex flex-col gap-3 max-h-[60vh] lg:max-h-[580px] overflow-y-auto pr-1 transition-all duration-300">
+                <!-- Card 1 -->
+                <div id="role-card-0" onclick="focusRole(0)" class="role-card bg-slate-800 border border-teal-500 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-teal-500/10 text-teal-400 rounded-xl border border-teal-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-utensils text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 1</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-teal-200">主廚 / 廚師</h3>
+                                <span class="text-[10px] bg-teal-900/60 text-teal-300 px-2 py-0.5 rounded-full">主廚風範</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">穿上潔白雙襟廚師制服、繫上亮眼紅領巾，戴上高挺白帽，極具五星廚藝威嚴。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-teal-300">
+                                <span>專業技能：創意刀工 🔪</span>
+                                <span class="font-bold text-emerald-400">適應力 95%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div id="role-card-1" onclick="focusRole(1)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-xl border border-indigo-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-clipboard-user text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 2</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-indigo-300">餐廳總監店長</h3>
+                                <span class="text-[10px] bg-indigo-900/60 text-indigo-300 px-2 py-0.5 rounded-full">管理高層</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">英倫風深藍套裝與白領襯衫，配戴店長徽章與商務耳機，幹練優雅。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-indigo-300">
+                                <span>專業技能：客戶安撫 📱</span>
+                                <span class="font-bold text-indigo-400">溝通力 98%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div id="role-card-2" onclick="focusRole(2)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-pump-soap text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 3</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-emerald-300">清潔主管</h3>
+                                <span class="text-[10px] bg-emerald-900/60 text-emerald-300 px-2 py-0.5 rounded-full">衛生安全</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">寶藍色專業防潑水工作吊帶褲，配備極速吸水微纖抹布與消毒器具。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-emerald-300">
+                                <span>專業技能：極速除垢 🧼</span>
+                                <span class="font-bold text-emerald-400">整潔力 99%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div id="role-card-3" onclick="focusRole(3)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-barcode text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 4</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-amber-300">物流分類大師</h3>
+                                <span class="text-[10px] bg-amber-900/60 text-amber-300 px-2 py-0.5 rounded-full">中流砥柱</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">亮橘色高能見度安全反光背心與防滑手套，右手配戴光速條碼槍。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-amber-300">
+                                <span>專業技能：光速掃碼 📦</span>
+                                <span class="font-bold text-amber-400">效率 92%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5 -->
+                <div id="role-card-4" onclick="focusRole(4)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-rose-500/10 text-rose-400 rounded-xl border border-rose-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-credit-card text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 5</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-rose-300">收銀結帳主管</h3>
+                                <span class="text-[10px] bg-rose-900/60 text-rose-300 px-2 py-0.5 rounded-full">財務中樞</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">條紋時尚襯衫與深色工作圍裙，手拿靈巧刷卡機與結帳設備，神采奕奕。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-rose-300">
+                                <span>專業技能：精算零錢 💳</span>
+                                <span class="font-bold text-rose-400">精準度 100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div id="role-card-5" onclick="focusRole(5)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-cyan-500/10 text-cyan-400 rounded-xl border border-cyan-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-bell-concierge text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 6</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-cyan-300">主廚送餐特使</h3>
+                                <span class="text-[10px] bg-cyan-900/60 text-cyan-300 px-2 py-0.5 rounded-full">美學擔當</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">黑色尊榮廚師制服，雙手呈現覆蓋銀色保溫蓋的神秘精緻菜品，霸氣外露。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-cyan-300">
+                                <span>專業技能：優雅呈盤 🍽️</span>
+                                <span class="font-bold text-cyan-400">帥氣度 97%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 7 -->
+                <div id="role-card-6" onclick="focusRole(6)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-purple-500/10 text-purple-400 rounded-xl border border-purple-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-palette text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 7</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-purple-300">創意視覺設計師</h3>
+                                <span class="text-[10px] bg-purple-900/60 text-purple-300 px-2 py-0.5 rounded-full">美感先驅</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">極簡風高領毛衣與設計感西裝外套，戴上知性的黑框眼鏡，散發獨特的美學氣場。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-purple-300">
+                                <span>專業技能：色彩美學 🎨</span>
+                                <span class="font-bold text-purple-400">創造力 98%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 8 -->
+                <div id="role-card-7" onclick="focusRole(7)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-pink-500/10 text-pink-400 rounded-xl border border-pink-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-scissors text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 8</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-pink-300">頂級美容美髮師</h3>
+                                <span class="text-[10px] bg-pink-900/60 text-pink-300 px-2 py-0.5 rounded-full">時尚塑型</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">全黑專業工作服，腰間繫著極具質感的皮革工具包與剪刀，展現沙龍專業自信。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-pink-300">
+                                <span>專業技能：精緻剪裁 ✂️</span>
+                                <span class="font-bold text-pink-400">靈巧度 95%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 9 (NEW) -->
+                <div id="role-card-8" onclick="focusRole(8)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl border border-blue-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-laptop-code text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 9</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-blue-300">資深資訊工程師</h3>
+                                <span class="text-[10px] bg-blue-900/60 text-blue-300 px-2 py-0.5 rounded-full">科技大腦</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">科技感深色連帽T恤，脖子掛著抗噪耳機，眼神專注，展現頂尖工程師的沉穩魅力。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-blue-300">
+                                <span>專業技能：演算法架構 💻</span>
+                                <span class="font-bold text-blue-400">邏輯力 99%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 10 (NEW) -->
+                <div id="role-card-9" onclick="focusRole(9)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-slate-400/10 text-slate-300 rounded-xl border border-slate-400/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-building-columns text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 10</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-slate-300">國家公務員</h3>
+                                <span class="text-[10px] bg-slate-700/60 text-slate-300 px-2 py-0.5 rounded-full">行政骨幹</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">整潔端莊的淺色襯衫與正式領帶，胸前掛著公務識別證，散發可靠且為民服務的氣質。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-300">
+                                <span>專業技能：法規與行政 📜</span>
+                                <span class="font-bold text-slate-400">嚴謹度 98%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 11 (NEW) -->
+                <div id="role-card-10" onclick="focusRole(10)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-red-500/10 text-red-400 rounded-xl border border-red-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-flag-checkered text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 11</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-red-300">職業賽車手</h3>
+                                <span class="text-[10px] bg-red-900/60 text-red-300 px-2 py-0.5 rounded-full">極限先鋒</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">佈滿贊助商徽章的專業防火賽車服，手持流線型賽車安全帽，展現追求極限速度的靈魂！</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-red-300">
+                                <span>專業技能：極限操控 🏎️</span>
+                                <span class="font-bold text-red-400">反應力 100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 12 (NEW) -->
+                <div id="role-card-11" onclick="focusRole(11)" class="role-card bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-teal-500/50 p-4 rounded-2xl cursor-pointer transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-start gap-3">
+                        <div class="p-3 bg-orange-500/10 text-orange-400 rounded-xl border border-orange-500/20 text-center min-w-[50px]">
+                            <i class="fa-solid fa-clapperboard text-lg"></i>
+                            <div class="text-[9px] mt-1 font-bold">選項 12</div>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-orange-300">影視製作人/導演</h3>
+                                <span class="text-[10px] bg-orange-900/60 text-orange-300 px-2 py-0.5 rounded-full">造夢大師</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">實用的多口袋影視工作背心，頭戴導演帽與專業對講機，彷彿隨時準備喊出「Action!」。</p>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-orange-300">
+                                <span>專業技能：鏡頭敘事 🎬</span>
+                                <span class="font-bold text-orange-400">統籌力 97%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Detailed Focus Overlay Panel / Selected State -->
+    <div id="info-panel" class="max-w-7xl mx-auto px-4 mb-6 w-full">
+        <div class="bg-gradient-to-r from-[#173d41] to-[#123134] p-6 rounded-3xl border border-teal-500/30 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-16 -bottom-16 opacity-10 text-teal-300 text-[10rem] pointer-events-none">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+            <div class="flex items-center gap-4 z-10">
+                <div id="panel-icon" class="w-14 h-14 bg-teal-500 text-slate-950 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg shadow-teal-500/20">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="panel-label" class="text-xs bg-teal-400 text-slate-950 px-2 py-0.5 rounded font-bold uppercase tracking-wider">系統預設</span>
+                        <h4 id="panel-title" class="text-xl font-bold text-white">五星級新星主廚 (Chef)</h4>
+                    </div>
+                    <p id="panel-desc" class="text-sm text-teal-200/80 mt-1 max-w-2xl">
+                        身穿筆挺白雙襟廚師制服，脖子上繫著熱情洋溢的紅領巾，頭戴挺拔高聳的廚師帽，手拿一本餐點勾選簿和鋼筆，神情專注認真，準備端出震撼味蕾的頂級料理！
+                    </p>
+                </div>
+            </div>
+            <div id="panel-stats" class="bg-black/30 px-5 py-3 rounded-2xl border border-teal-800/50 flex gap-4 min-w-[200px] justify-around z-10">
+                <div class="text-center">
+                    <div class="text-xs text-teal-300/80">體能</div>
+                    <div id="stat-phy" class="text-lg font-bold text-emerald-400">92</div>
+                </div>
+                <div class="border-r border-teal-900/50"></div>
+                <div class="text-center">
+                    <div class="text-xs text-teal-300/80">耐力</div>
+                    <div id="stat-end" class="text-lg font-bold text-amber-400">95</div>
+                </div>
+                <div class="border-r border-teal-900/50"></div>
+                <div class="text-center">
+                    <div class="text-xs text-teal-300/80">契合度</div>
+                    <div id="stat-fit" class="text-lg font-bold text-teal-400">96%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Career Trait Analysis Section (NEW FEATURE) -->
+    <div id="career-analysis-panel" class="max-w-7xl mx-auto px-4 mb-8 w-full">
+        <div class="bg-gradient-to-br from-[#103033] to-[#0b2123] p-6 rounded-3xl border border-teal-500/20 shadow-2xl">
+            <div class="flex flex-col md:flex-row items-center justify-between border-b border-teal-900/50 pb-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-teal-500/10 rounded-xl border border-teal-500/20 text-teal-400">
+                        <i class="fa-solid fa-chart-pie text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-white">📊 AI 職涯特質綜合建議報告</h3>
+                        <p class="text-xs text-teal-300/60">針對您所選擇的主角及職業特質深度媒合</p>
+                    </div>
+                </div>
+                
+                <!-- Download Report Action Button (Synced with Step 4) -->
+                <button onclick="downloadCareerReport()" class="mt-4 md:mt-0 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold rounded-xl shadow-lg transition-all duration-300 flex items-center gap-2 transform active:scale-95 text-xs">
+                    <i class="fa-solid fa-file-word"></i> 第四步：下載個人職涯建議報告 (Google 文件格式)
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Left: Trait Radar Meters (5 Columns) -->
+                <div class="lg:col-span-5 bg-black/20 p-5 rounded-2xl border border-teal-950 flex flex-col justify-between gap-4">
+                    <h4 class="text-sm font-bold text-teal-300 tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-gauge-high"></i> 特質維度 analysis
+                    </h4>
+                    
+                    <div class="space-y-4">
+                        <!-- Skill Match -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-gray-300">專業技能契合度</span>
+                                <span id="trait-skill-val" class="text-emerald-400 font-bold">95%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="trait-skill-bar" class="bg-gradient-to-r from-teal-500 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 95%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Grit / Detail -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-gray-300">細心與耐勞度</span>
+                                <span id="trait-grit-val" class="text-amber-400 font-bold">90%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="trait-grit-bar" class="bg-gradient-to-r from-teal-500 to-amber-400 h-full rounded-full transition-all duration-500" style="width: 90%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Stress / Adaptability -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-gray-300">壓力適應與變通性</span>
+                                <span id="trait-stress-val" class="text-cyan-400 font-bold">88%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="trait-stress-bar" class="bg-gradient-to-r from-teal-500 to-cyan-400 h-full rounded-full transition-all duration-500" style="width: 88%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Teamwork / Communication -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-gray-300">溝通與協作能力</span>
+                                <span id="trait-team-val" class="text-indigo-400 font-bold">80%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="trait-team-bar" class="bg-gradient-to-r from-teal-500 to-indigo-400 h-full rounded-full transition-all duration-500" style="width: 80%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Analysis Text and Path Guidance (7 Columns) -->
+                <div class="lg:col-span-7 bg-black/20 p-5 rounded-2xl border border-teal-950 flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-sm font-bold text-teal-300 tracking-wider flex items-center gap-1.5 mb-2">
+                            <i class="fa-solid fa-brain"></i> AI 綜合建議與解析
+                        </h4>
+                        <p id="analysis-text" class="text-xs text-gray-300 leading-relaxed">
+                            您展現出極高的美學與烹飪熱忱。在主廚職位上，建議多著眼於團隊協作與出餐節奏控管，這能讓您的精湛刀工與菜色呈現發揮至最大價值。
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-teal-950/80">
+                        <h4 class="text-sm font-bold text-emerald-400 tracking-wider flex items-center gap-1.5 mb-2">
+                            <i class="fa-solid fa-list-check"></i> 具體精進與實踐指南 (如何努力)
+                        </h4>
+                        <ul id="action-plan-list" class="list-none space-y-2 text-xs text-gray-300">
+                            <!-- JS 動態插入行動方案 -->
+                        </ul>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-teal-950/80">
+                        <h4 class="text-sm font-bold text-teal-300 tracking-wider flex items-center gap-1.5 mb-2">
+                            <i class="fa-solid fa-arrow-up-right-dots"></i> 黃金職涯晉升路徑
+                        </h4>
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <span id="path-step-1" class="text-xs bg-teal-950/60 text-teal-300 px-3 py-1 rounded-lg border border-teal-800/40 font-semibold">助理廚師</span>
+                            <i class="fa-solid fa-chevron-right text-[10px] text-teal-500/50"></i>
+                            <span id="path-step-2" class="text-xs bg-teal-950/60 text-teal-300 px-3 py-1 rounded-lg border border-teal-800/40 font-semibold">副主廚</span>
+                            <i class="fa-solid fa-chevron-right text-[10px] text-teal-500/50"></i>
+                            <span id="path-step-3" class="text-xs bg-gradient-to-r from-teal-900 to-emerald-900 text-teal-200 px-3 py-1 rounded-lg border border-teal-500/30 font-bold">行政總廚</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Beautiful Custom Toast Modal (To Avoid Browser Alert) -->
+    <div id="custom-toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-teal-500/50 text-teal-200 px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+            <div id="toast-icon-wrapper" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-950 text-sm font-black bg-teal-400">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <div>
+                <h5 id="toast-title" class="font-bold text-xs text-white">系統通知</h5>
+                <p id="toast-body" class="text-[11px] text-gray-400 mt-0.5">這是通知內容</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center text-xs text-teal-300/50 border-t border-teal-950 bg-black/20">
+        <p>© 2026 聚餐平行宇宙工作室 - 極致本地隱私與 Gemini AI 生成體驗</p>
+    </footer>
+
+    <!-- Interactive JS Script -->
+    <script>
+        // Default images path
+        const DEFAULT_BEFORE = "image.png";
+        const DEFAULT_AFTER = "http://googleusercontent.com/image_generation_content/0";
+
+        // Global State Variables
+        let currentMode = 'slider'; // 'slider', 'morph', 'side'
+        let isDragging = false;
+        let isMorphed = false;
+        
+        // Active chosen role (defaults to 0: Chef)
+        let selectedRoleIndex = 0; 
+        
+        // Custom upload state
+        let uploadedBase64 = null;  // Raw base64 data for API (without mime header)
+        let uploadedMimeType = null; // e.g. "image/png" or "image/jpeg"
+        let isCustomImageUploaded = false;
+
+        // Data structure for the 12 roles, optimized for Gemini Image Editing prompts and suitability analysis
+        const rolesData = [
+            {
+                label: "選項 1",
+                title: "五星級新星主廚 (Chef)",
+                desc: "身穿筆挺白雙襟廚師制服，脖子上繫著熱情洋溢的紅領巾，頭戴挺拔高聳的廚師帽，手拿一本餐點勾選簿 and 鋼筆，神情專注認真，準備端出震撼味蕾的頂級料理！",
+                icon: "fa-utensils",
+                color: "teal",
+                posMin: 0,
+                posMax: 20,
+                stats: { phy: 92, end: 95, fit: "96%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image, now as an executive chef. They are wearing a pristine white double-breasted chef jacket with a red scarf and a tall chef's hat, holding a menu and pen. They are standing in a professional, high-end commercial kitchen. Their likeness and facial features are unchanged.",
+                traits: { skill: 95, grit: 90, stress: 88, team: 80 },
+                advice: "您展現出極高的美學素養與烹飪美感。在主廚職位上，您對食材的完美主義能創造出不凡的招牌菜。建議多注重廚房團隊協作與高節奏出餐的管理（如控餐、廚務分配），這能讓您將精湛的烹飪手法轉換成無間落地的商務典範。",
+                actionPlan: [
+                    "參加高階廚藝工坊，精研不同國系的風味融合與前衛醬汁創新。",
+                    "培養食材成本 (Food Cost) 控管概念，學習如何兼顧極致美味與餐廳利潤。",
+                    "報名跨界美學與色彩學講座，將餐盤視為畫布，提升「食貌」的藝術境界。"
+                ],
+                path: ["學徒/助理廚師", "副主廚 (Sous Chef)", "行政總廚 (Executive Chef)"],
+                quote: "「美食是超越語言的藝術，而廚房就是最絢麗的畫布。」"
+            },
+            {
+                label: "選項 2",
+                title: "營運總監暨店長 (Store Manager)",
+                desc: "短髮俐落女孩換上了筆挺深藍西裝與白領襯衫，左胸前佩戴店長金屬名牌。她耳朵掛著高效率藍芽通訊耳機，雙手展示著最新的雲端點餐系統平板，為顧客打理一切！",
+                icon: "fa-clipboard-user",
+                color: "indigo",
+                posMin: 15,
+                posMax: 35,
+                stats: { phy: 85, end: 90, fit: "98%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image, now as a professional store manager. They are wearing a tailored navy blue suit with a white shirt and a manager's name badge, holding a tablet and wearing a Bluetooth headset. They are standing in a modern, upscale restaurant dining area. Their likeness is preserved.",
+                traits: { skill: 92, grit: 85, stress: 95, team: 99 },
+                advice: "您具備極高的團隊領導天賦與出色的情緒智商。店長職務講求高張力的客訴管理、庫存整合與人員調度。您冷靜靈活的特質能在壓力下有條不紊地化解危機。未來若多加涉獵數位行銷與毛利管理報表分析，將具有頂尖運營總監的潛能。",
+                actionPlan: [
+                    "進修「情緒智商與衝突管理」課程，提升處理客訴與內部跨部門溝通的圓融度。",
+                    "學習數據分析與門市 P&L (損益表) 判讀能力，用科學數據驅動營運決策。",
+                    "考取國際服務禮儀或語言證照，為接待國際高端客群及邁向跨國管理做準備。"
+                ],
+                path: ["現場值班經理", "餐廳店長 (Store Manager)", "區域營運總監 (COO)"],
+                quote: "「優秀的經理人，是在混亂的戰場中依然保持優雅微笑的人。」"
+            },
+            {
+                label: "選項 3",
+                title: "星級清潔衛生主管 (Cleaning Lead)",
+                desc: "戴著氣質眼鏡的女士，一改私服，換上了配戴寶藍色專用防潑水吊帶褲及乾淨白T，手中拿著極速吸水微纖抹布與專業級環保消毒噴霧，桌上放著百寶箱，守護全店的安全與整潔！",
+                icon: "fa-pump-soap",
+                color: "emerald",
+                posMin: 30,
+                posMax: 50,
+                stats: { phy: 89, end: 98, fit: "99%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a professional cleaning supervisor. They are wearing durable blue utility overalls over a white t-shirt, holding a microfiber cloth and a spray bottle, with a cleaning caddy nearby. They are in a clean, well-maintained commercial space. Their likeness is preserved.",
+                traits: { skill: 89, grit: 99, stress: 85, team: 75 },
+                advice: "「魔鬼藏在細節裡」是您的座右銘！清潔衛生主管是餐館最不可或缺的堅實後盾。您擁有一塵不染的細心度與無人能及的敬業耐力。建議可去進修綠色環保消毒標準，這能助您在未來轉型為連鎖餐飲最高規格的環境管理與安規大師。",
+                actionPlan: [
+                    "考取國際 ISO 45001 職安衛與 HACCP 認證，將勞務清潔提升至「環境安全管理」層級。",
+                    "研究並引入 ESG 無毒清潔劑與自動化清掃科技 (如商用掃地機器人)，提升作業效率。",
+                    "學習基礎管理學，制定SOP標準化作業流程手冊，培育並領導專屬的清潔團隊。"
+                ],
+                path: ["衛生品管專員", "清潔督導 (Cleaning Lead)", "環境安全經理 (EHS Director)"],
+                quote: "「乾淨與整潔，是這座喧囂城市中給予人們最極致的溫柔與體貼。」"
+            },
+            {
+                label: "選項 4",
+                title: "資深物流分類大師 (Logistics Specialist)",
+                desc: "正中央沉穩高大的男士，披掛上鮮明的亮橘螢光高能見度安全背心，手上套著防滑抓握手套，右手緊握著精準光學條碼掃描槍，左手裝著剛貼好物流簽單的小包裹，流程暢通無阻！",
+                icon: "fa-barcode",
+                color: "amber",
+                posMin: 45,
+                posMax: 65,
+                stats: { phy: 94, end: 91, fit: "92%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a logistics specialist. They are wearing a bright orange high-visibility safety vest with reflective strips and work gloves, holding a barcode scanner and a package. They are in a busy, modern logistics warehouse. Their likeness is preserved.",
+                traits: { skill: 90, grit: 95, stress: 88, team: 82 },
+                advice: "您在空間邏輯、物件分類和高張力體能表現上無懈可擊。物流分類需要敏捷的判斷力與沉穩的耐久力。建議在熟練基礎倉儲物流操作後，主動接觸物聯網 (IoT) 及智慧倉儲管理系統 (WMS)，結合大數據分析能迅速讓您變身為冷鏈物流或跨境電商的核心調度高層。",
+                actionPlan: [
+                    "進修「智慧倉儲與供應鏈管理 (WMS)」，了解自動化與物聯網 (IoT) 在現代物流的應用。",
+                    "考取或提升堆高機、數據分析軟體等相關硬硬體操作執照，增加職場不可取代的硬實力。",
+                    "學習精實管理 (Lean Management)，優化倉儲分揀動線，減少時間浪費並提高吞吐量。"
+                ],
+                path: ["分揀調度專員", "物流運營督導", "全球供應鏈與物流經理"],
+                quote: "「精準的航道，是將繁雜的世界以毫秒級效率，梳理成最順暢的交織線。」"
+            },
+            {
+                label: "選項 5",
+                title: "精明財務收銀主管 (Cashier Lead)",
+                desc: "表情生動又活潑的女孩穿上了氣質條紋襯衫及深色帆布圍裙，脖子掛著專屬防塵繩。雙手拿著靈巧的智慧行動刷卡機，隨時隨地為客戶提供尊榮流暢的結帳與多元支付服務！",
+                icon: "fa-credit-card",
+                color: "rose",
+                posMin: 60,
+                posMax: 80,
+                stats: { phy: 80, end: 92, fit: "100%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a head cashier. They are wearing a stylish dark canvas apron over a striped shirt, holding a mobile POS terminal and a credit card. They are at a modern, well-lit checkout counter. Their likeness is preserved.",
+                traits: { skill: 98, grit: 100, stress: 90, team: 95 },
+                advice: "您的數字敏銳度、細心度、以及面對顧客時散發的親和渲染力，在團隊中可謂萬中選一。收銀結帳是商業變現的最後一哩路，不容半分差錯。未來您可以修習基礎會計學、稅務法規或雲端 ERP 財務稽核管理，迅速向高階零售管理與企業核心財務顧問之路昂首前行。",
+                actionPlan: [
+                    "學習基礎會計、報表分析與稅務法規，讓自己從前線的「收銀」躍升為後端的「財務管理」。",
+                    "熟悉各類最新 POS 系統架構、多元支付與 API 串接邏輯，成為門市數位轉型達人。",
+                    "強化外語溝通能力與危機處理技巧，因為收銀台往往是顧客離開前的最後印象所在。"
+                ],
+                path: ["收銀會計管理員", "門市財務主管 (Cashier Lead)", "連鎖通路資深財務稽核"],
+                quote: "「每一筆清脆的按鍵聲與數字，都是在為企業構築最堅不可摧的安全城堡。」"
+            },
+            {
+                label: "選項 6",
+                title: "星級呈餐特使 (Cuisine Host)",
+                desc: "最右側的年輕小生一襲高級黑色雙襟廚服，胸口印有金色的精緻餐廳商標。他雙手優雅而穩妥地呈遞著一盤覆蓋著锃亮銀色餐蓋罩的特製名菜，神秘感與美味期待值直接拉滿！",
+                icon: "fa-bell-concierge",
+                color: "cyan",
+                posMin: 75,
+                posMax: 100,
+                stats: { phy: 91, end: 89, fit: "97%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a luxury cuisine host. They are wearing an elegant black double-breasted uniform with gold trim, presenting a silver serving cloche. They are in a fine dining restaurant setting. Their likeness is preserved.",
+                traits: { skill: 94, grit: 90, stress: 92, team: 96 },
+                advice: "您擁有一流的儀態、表達天分與客戶洞察力，是品牌最頂級的「門面擔當」。呈餐特使追求極致的用餐美學儀式感與服務品味。建議往國際侍酒師證照、高端餐旅服務禮儀、或是星級酒店管理專業深入鑽研，這能帶領您無縫升遷至頂級奢華餐飲的高端品牌經理人。",
+                actionPlan: [
+                    "考取 WSET 國際侍酒師或 SCA 咖啡品鑑證照，大幅增添餐桌上的專業知識與談資。",
+                    "進修聲音語調 (Vocal) 與肢體語言課程，讓您的每一次上菜都像是一場優雅的展演。",
+                    "深入了解各國飲食文化、食材故事與過敏原知識，為客戶提供無微不至的客製化解說服務。"
+                ],
+                path: ["品牌呈餐接待員", "接待主任 (F&B Lead)", "餐飲總監暨VIP客戶關係部總經理"],
+                quote: "「我們遞送的不僅是一道美味佳餚，而是一場交織著視覺與味覺的奢華戲劇。」"
+            },
+            {
+                label: "選項 7",
+                title: "創意視覺設計師 (Creative Designer)",
+                desc: "換上極簡風高領毛衣與設計感西裝外套，戴上知性的黑框眼鏡，手持觸控繪圖板或色票本，散發著獨特的美學氣場！",
+                icon: "fa-palette",
+                color: "purple",
+                posMin: 40,
+                posMax: 60,
+                stats: { phy: 75, end: 85, fit: "98%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a creative director. They are wearing a minimalist high-neck sweater and a tailored blazer with thick black-framed glasses, holding a stylus and a digital drawing tablet. They are in a modern design studio. Their likeness is preserved.",
+                traits: { skill: 98, grit: 88, stress: 85, team: 90 },
+                advice: "您擁有極高的美學敏銳度與跳脫框架的創意思維。設計師職位需要將抽象概念轉化為具體視覺，並與客戶進行大量溝通。建議持續精進最新的設計工具與跨領域美學，同時培養商業邏輯，能讓您的作品兼具藝術價值與市場影響力。",
+                actionPlan: [
+                    "跨領域學習 UI/UX 邏輯與前端基礎 (HTML/CSS)，讓設計不僅好看，更具備實用的互動性。",
+                    "建立每日瀏覽 Behance、Pinterest、Awwwards 等平台的習慣，持續更新對國際美學趨勢的敏銳度。",
+                    "進修「提案技巧與商業心理學」，學習如何用客戶聽得懂的語言賣出你的設計理念與創意。"
+                ],
+                path: ["視覺設計助理", "資深藝術指導 (Art Director)", "創意設計總監 (Creative Director)"],
+                quote: "「設計不是你看到什麼，而是你讓別人感受到什麼。」"
+            },
+            {
+                label: "選項 8",
+                title: "頂級美容美髮師 (Beauty Stylist)",
+                desc: "穿上俐落時尚的全黑專業工作服，腰間繫著極具質感的皮革工具包（插著剪刀與梳子），展現出頂級沙龍的專業與自信，隨時準備打造完美造型！",
+                icon: "fa-scissors",
+                color: "pink",
+                posMin: 20,
+                posMax: 80,
+                stats: { phy: 88, end: 92, fit: "95%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a top hair stylist. They are wearing a sleek all-black salon outfit with a leather tool belt holding scissors and combs. They are in a high-end salon environment. Their likeness is preserved.",
+                traits: { skill: 96, grit: 92, stress: 88, team: 94 },
+                advice: "您具備靈巧的雙手與對時尚趨勢的敏銳嗅覺。美容美髮師不僅需要高超的技術，更需要耐心聆聽顧客需求並提供情緒價值。建議未來可進修色彩學或頭皮理療專業，並建立個人品牌 IP，將能吸引一批死忠的高端客群。",
+                actionPlan: [
+                    "定期自費參加國際頂尖沙龍的技術發表會與工作坊，精準掌握每季最新的剪染燙流行趨勢。",
+                    "學習色彩學基礎、臉型骨相分析與形象穿搭，為客戶提供真正「量身定做」的整體造型建議。",
+                    "用心經營個人 IG/TikTok 作品集，學習基礎攝影、打光與短影音剪輯，打造強大的個人專業 IP。"
+                ],
+                path: ["沙龍技術助理", "資深髮型設計師", "頂級沙龍品牌主理人"],
+                quote: "「我們修剪的不只是髮絲，更是為每個人雕塑出自信的靈魂。」"
+            },
+            {
+                label: "選項 9",
+                title: "資深資訊工程師 (Software Engineer)",
+                desc: "換上科技感十足的深色連帽T恤或格紋襯衫，脖子上掛著高階抗噪耳機，眼神專注地盯著虛擬代碼，展現頂尖駭客與工程師的沉穩魅力。",
+                icon: "fa-laptop-code",
+                color: "blue",
+                posMin: 10,
+                posMax: 90,
+                stats: { phy: 70, end: 95, fit: "99%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a senior software engineer. They are wearing a dark hoodie with noise-canceling headphones around their neck, sitting in front of multiple monitors displaying code in a tech office. Their likeness is preserved.",
+                traits: { skill: 98, grit: 95, stress: 88, team: 85 },
+                advice: "您具備極強的邏輯運算與系統架構能力，面對複雜的 Bug 總能抽絲剝繭。未來應著重於系統擴展性與團隊敏捷開發協作，將純粹的技術轉化為具備商業價值的產品。",
+                actionPlan: [
+                    "學習最新的 AI 與機器學習框架應用 (如 TensorFlow/PyTorch)，賦予程式碼人工智慧的能力。",
+                    "積極參與開源專案 (Open Source) 或技術社群，提升程式碼品質與跨國協作能力。",
+                    "培養系統架構師 (Architect) 的全局設計思維，學習雲端部署 (AWS/GCP) 與資安防護。"
+                ],
+                path: ["前端/後端軟體工程師", "資深全端工程師", "技術總監 (CTO)"],
+                quote: "「程式碼不僅是機器的語言，更是改變世界的最短路徑。」"
+            },
+            {
+                label: "選項 10",
+                title: "國家公務員 (Civil Servant)",
+                desc: "穿上整潔端莊的淺藍色襯衫與正式領帶，胸前掛著象徵公權力的識別證，散發著親切、可靠且為民服務的專業形象。",
+                icon: "fa-building-columns",
+                color: "slate",
+                posMin: 20,
+                posMax: 80,
+                stats: { phy: 80, end: 92, fit: "95%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a public servant. They are wearing a formal light blue shirt with a tie and an official government ID badge, standing in a government office building. Their likeness is preserved.",
+                traits: { skill: 85, grit: 98, stress: 90, team: 92 },
+                advice: "您擁有高度的耐心、對法規的敏銳度與為民服務的熱忱。公務體系需要穩定中求進步，建議提升數位治理思維與跨部會的協調溝通能力，成為推動公共政策創新的關鍵樞紐。",
+                actionPlan: [
+                    "熟悉數位治理、大數據分析與智慧城市相關政策工具，推動行政作業無紙化與便民化。",
+                    "強化法規詮釋能力與公文撰寫的精確度，確保政策執行的合法性與流暢度。",
+                    "提升危機處理與民眾溝通的公共關係技巧，學習在第一線化解民怨並傳遞政策美意。"
+                ],
+                path: ["基層行政科員", "專案業務主管/科長", "高階文官/司處長"],
+                quote: "「國家的進步，源自於每一個穩定、清廉而溫暖的行政齒輪。」"
+            },
+            {
+                label: "選項 11",
+                title: "職業賽車手 (Race Car Driver)",
+                desc: "換上佈滿贊助商徽章與流線型條紋的專業防火賽車服，手持流線型賽車安全帽，展現無所畏懼、追求極限速度的熱血靈魂！",
+                icon: "fa-flag-checkered",
+                color: "red",
+                posMin: 30,
+                posMax: 70,
+                stats: { phy: 98, end: 95, fit: "92%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a professional race car driver. They are wearing a full fire-resistant racing suit with sponsor logos, holding a helmet under their arm, standing next to a race car on a track. Their likeness is preserved.",
+                traits: { skill: 96, grit: 92, stress: 100, team: 88 },
+                advice: "您擁有過人的反應神經、動態視力與極限抗壓性。賽車不僅是個人技術的展現，更依賴與車隊工程師的無縫數據配合。建議加強車輛機械理解與高強度的體能重訓，確保在極限G力下仍能保持冷靜決策。",
+                actionPlan: [
+                    "進行高強度的抗 G 力與核心肌群體能訓練，特別強化頸部與心肺耐力。",
+                    "深入學習車輛動力學、懸吊設定與遙測數據 (Telemetry) 分析，能精準向技師回饋車況。",
+                    "透過高階賽車模擬器 (Sim Racing) 精研全球賽道特性，將煞車與彎道視角刻入肌肉記憶。"
+                ],
+                path: ["模擬器/卡丁車培訓車手", "職業方程式/房車賽車手", "頂級車隊王牌車手"],
+                quote: "「在毫秒之間做出的決策，決定了平凡與傳奇的距離。」"
+            },
+            {
+                label: "選項 12",
+                title: "影視製作人/導演 (Film Director)",
+                desc: "穿上實用的多口袋影視工作背心搭配黑色T恤，頭戴導演帽與專業對講機耳機，彷彿隨時準備喊出「Action!」，散發片場主宰者的藝術氣息。",
+                icon: "fa-clapperboard",
+                color: "orange",
+                posMin: 20,
+                posMax: 80,
+                stats: { phy: 88, end: 96, fit: "96%" },
+                aiPrompt: "A full portrait photograph of the person from the reference image as a film director. They are wearing a multi-pocket utility vest over a t-shirt, a director's cap, and a headset, holding a viewfinder on an active film set. Their likeness is preserved.",
+                traits: { skill: 94, grit: 96, stress: 95, team: 98 },
+                advice: "您具備極強的視覺敘事天賦與跨部門統籌能力。影視製作是龐大且昂貴的團隊工程，建議強化劇本拆解的敏銳度與現場突發狀況的控場魅力，帶領團隊在混亂中淬鍊出藝術結晶。",
+                actionPlan: [
+                    "精研分鏡設計、光影美學與鏡頭語言，學習如何不靠台詞也能說出扣人心弦的故事。",
+                    "培養強大的預算控管與片場跨部門 (燈光、美術、演員) 溝通協調能力。",
+                    "學習最新的虛擬製片 (Virtual Production) 與後期特效技術，打破傳統拍攝的環境限制。"
+                ],
+                path: ["攝影助理/場記", "攝影指導/副導演", "總導演/金牌製作人"],
+                quote: "「我們用光影與聲音，將人類的夢境刻印成永恆的真實。」"
+            }
+        ];
+
+        // Trigger Hidden File Upload
+        function triggerUpload(target) {
+            document.getElementById(`file-${target}`).click();
+        }
+
+        // Smart Crop Helper Function (Force 4:3 Golden Ratio)
+        function cropTo43(imgUrl, callback) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                let sourceX = 0;
+                let sourceY = 0;
+                let sourceWidth = img.width;
+                let sourceHeight = img.height;
+                const targetRatio = 4 / 3;
+                const currentRatio = img.width / img.height;
+                
+                if (currentRatio > targetRatio) {
+                    // Image is too wide -> Crop the left and right sides
+                    sourceWidth = img.height * targetRatio;
+                    sourceX = (img.width - sourceWidth) / 2;
+                } else {
+                    // Image is too tall -> Crop the top and bottom
+                    sourceHeight = img.width / targetRatio;
+                    sourceY = (img.height - sourceHeight) / 2;
+                }
+                
+                // Set output size to a high-quality standard (e.g., 1024x768)
+                canvas.width = 1024;
+                canvas.height = 768;
+                
+                // Draw cropped image onto canvas
+                ctx.drawImage(img, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height);
+                
+                // Convert back to base64 jpeg
+                const croppedBase64 = canvas.toDataURL('image/jpeg', 0.92);
+                callback(croppedBase64);
+            };
+            img.src = imgUrl;
+        }
+
+        // Update Viewport Aspect Ratio classes dynamically (Smooth CSS transition)
+        function updateViewportAspect(is43) {
+            const slider = document.getElementById('view-slider');
+            const morph = document.getElementById('view-morph');
+            if (is43) {
+                slider.classList.remove('aspect-[2.23/1]');
+                slider.classList.add('aspect-[4/3]', 'max-h-[500px]');
+                morph.classList.remove('aspect-[2.23/1]');
+                morph.classList.add('aspect-[4/3]', 'max-h-[500px]');
+            } else {
+                slider.classList.remove('aspect-[4/3]', 'max-h-[500px]');
+                slider.classList.add('aspect-[2.23/1]');
+                morph.classList.remove('aspect-[4/3]', 'max-h-[500px]');
+                morph.classList.add('aspect-[2.23/1]');
+            }
+        }
+
+        // Handle uploaded file with auto 4:3 cropping
+        function handleFileChange(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            // Show filename in UI indicating auto crop
+            document.getElementById(`before-fileName`).innerText = file.name + " (已剪裁 4:3)";
+            document.getElementById(`before-fileName`).className = "text-[10px] text-emerald-400 font-bold truncate max-w-[150px]";
+
+            // Convert to base64
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const originalBase64 = e.target.result;
+                
+                // Crop to 4:3 ratio via HTML5 canvas helper
+                cropTo43(originalBase64, function(croppedBase64) {
+                    // Set display images for "Before" state immediately
+                    document.getElementById('img-before').src = croppedBase64;
+                    document.getElementById('morph-img-before').src = croppedBase64;
+                    document.getElementById('side-img-before').src = croppedBase64;
+
+                    // Parse out the raw base64 data for Gemini API request
+                    const commaIdx = croppedBase64.indexOf(',');
+                    uploadedBase64 = croppedBase64.substring(commaIdx + 1);
+                    uploadedMimeType = "image/jpeg"; // Canvas output format is jpeg
+
+                    isCustomImageUploaded = true;
+                    
+                    // Adjust UI viewports to perfectly fit 4:3 ratio (Prevent cropping/stretching)
+                    updateViewportAspect(true);
+
+                    // Hide default hotspot spotlights as custom image doesn't align with family coords
+                    document.getElementById('hotspot-group').classList.add('opacity-0', 'pointer-events-none');
+                    
+                    document.getElementById('tip-text').innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> 已加載您的 4:3 比例照片！現在請點選右側「職業選項」，再按下方的「啟動 AI 變身」！`;
+                    document.getElementById('tip-text').className = "text-xs text-emerald-300 font-medium";
+
+                    // Update subtitle on main CTA button
+                    const activeRole = rolesData[selectedRoleIndex];
+                    document.getElementById('btn-ai-subtitle').innerText = `將 4:3 照片 ➔ 生成【${activeRole.title}】！`;
+
+                    showToast("4:3 裁切成功", "照片已成功載入並自動剪裁為 4:3 黃金比例！", "bg-emerald-500");
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Restore Defaults
+        function restoreDefaults() {
+            document.getElementById('file-before').value = "";
+            document.getElementById('before-fileName').innerText = "尚未選擇檔案 (將使用預設底圖)";
+            document.getElementById('before-fileName').className = "text-[10px] text-gray-400 truncate max-w-[150px]";
+
+            // Restore image sources to presets
+            document.getElementById('img-before').src = DEFAULT_BEFORE;
+            document.getElementById('morph-img-before').src = DEFAULT_BEFORE;
+            document.getElementById('side-img-before').src = DEFAULT_BEFORE;
+
+            document.getElementById('img-after').src = DEFAULT_AFTER;
+            document.getElementById('morph-img-after').src = DEFAULT_AFTER;
+            document.getElementById('side-img-after').src = DEFAULT_AFTER;
+
+            // Reset viewport aspects back to 2.23:1
+            updateViewportAspect(false);
+
+            // Reset flags
+            isCustomImageUploaded = false;
+            uploadedBase64 = null;
+            uploadedMimeType = null;
+            document.getElementById('hotspot-group').classList.remove('opacity-0', 'pointer-events-none');
+            
+            document.getElementById('tip-text').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> 已還原為預設的餐飲家族變身照模式。`;
+            document.getElementById('tip-text').className = "text-xs text-teal-200";
+
+            const activeRole = rolesData[selectedRoleIndex];
+            document.getElementById('btn-ai-subtitle').innerText = `請先選取右側想更換的職位卡`;
+
+            showToast("還原成功", "已恢復為預設的平行宇宙家族大對比！", "bg-teal-500");
+        }
+
+        // Core API Call for Gemini 2.5 Image-to-Image with Exponential Backoff
+        async function fetchGeminiImageToImage(prompt, mimeType, base64Data) {
+            const apiKey = ""; // Environment handles the actual runtime key
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: mimeType, data: base64Data } }
+                    ]
+                }],
+                generationConfig: {
+                    responseModalities: ['TEXT', 'IMAGE']
+                }
+            };
+
+            let delay = 1000; // Starting delay: 1s
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP 錯誤狀態碼: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const outputBase64 = result.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                    
+                    if (outputBase64) {
+                        return outputBase64;
+                    } else {
+                        throw new Error("API 回應成功，但並未包含圖像二進制數據。");
+                    }
+                } catch (error) {
+                    if (i === 4) {
+                        throw error;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; 
+                }
+            }
+        }
+
+        // Execute AI Image generation
+        async function startAiTransformation() {
+            if (!isCustomImageUploaded) {
+                showToast("提醒", "請先點擊「上傳個人相片」區域上傳您的個人照片！", "bg-amber-500");
+                return;
+            }
+
+            const activeRole = rolesData[selectedRoleIndex];
+            const loadingOverlay = document.getElementById('ai-loading-overlay');
+            const progressFill = document.getElementById('ai-progress-fill');
+            const statusTitle = document.getElementById('ai-status-title');
+            const statusSubtitle = document.getElementById('ai-status-subtitle');
+
+            // 1. Show high-tech loading scanner with step text animation
+            loadingOverlay.classList.remove('hidden');
+            progressFill.style.width = '10%';
+            
+            let step = 0;
+            const statusSteps = [
+                { title: "正在連線到平行宇宙...", sub: "AI 正在啟動，已將您的原圖載入魔幻矩陣...", pct: "20%" },
+                { title: "面部與光影網格定位中...", sub: "掃描面部輪廓以防扭曲，確保五官神采如初...", pct: "40%" },
+                { title: "量身裁縫專業制服...", sub: `正在生成【${activeRole.title}】專用工作服與光影...`, pct: "65%" },
+                { title: "配置細部手持工作裝備...", sub: "融合平板、條碼槍、或餐蓋等職務代表物...", pct: "85%" },
+                { title: "影像魔法調和優化...", sub: "重構畫面光源，使其與原圖背景完美結合...", pct: "95%" }
+            ];
+
+            const statusInterval = setInterval(() => {
+                if (step < statusSteps.length) {
+                    statusTitle.innerText = statusSteps[step].title;
+                    statusSubtitle.innerText = statusSteps[step].sub;
+                    progressFill.style.width = statusSteps[step].pct;
+                    step++;
+                }
+            }, 1800);
+
+            try {
+                // 2. Fire the Image-to-Image Generation Request
+                const generatedBase64 = await fetchGeminiImageToImage(
+                    activeRole.aiPrompt, 
+                    uploadedMimeType, 
+                    uploadedBase64
+                );
+
+                // 3. Complete generating progress
+                clearInterval(statusInterval);
+                progressFill.style.width = '100%';
+                statusTitle.innerText = "轉職完成！傳送回本地空間";
+                statusSubtitle.innerText = "影像調幅成功，對比視窗已就緒！";
+
+                setTimeout(() => {
+                    const finalImgUrl = `data:image/png;base64,${generatedBase64}`;
+
+                    // Update "After" state visual tags
+                    document.getElementById('img-after').src = finalImgUrl;
+                    document.getElementById('morph-img-after').src = finalImgUrl;
+                    document.getElementById('side-img-after').src = finalImgUrl;
+
+                    // Automatically shift slider to Center to highlight comparison
+                    afterClip.style.width = '50%';
+                    sliderLine.style.left = '50%';
+
+                    // Hide loading overlay
+                    loadingOverlay.classList.add('hidden');
+                    showToast("變身完成", `成功轉職為：${activeRole.title}！拖動滑桿即刻對比您的新裝扮！`, "bg-emerald-500");
+                }, 800);
+
+            } catch (error) {
+                clearInterval(statusInterval);
+                loadingOverlay.classList.add('hidden');
+                console.error("AI Generation failed:", error);
+                showToast("變身失敗", `生成過程中發生錯誤: ${error.message}，請確認連線後重試。`, "bg-rose-600");
+            }
+        }
+
+        // Download Transformed Image Function
+        function downloadTransformedImage() {
+            const afterImg = document.getElementById('img-after');
+            const imgSrc = afterImg.src;
+
+            if (!imgSrc || imgSrc === window.location.href) {
+                showToast("下載失敗", "目前沒有可用的變身圖片！", "bg-rose-600");
+                return;
+            }
+
+            const activeRole = rolesData[selectedRoleIndex];
+            // Format dynamic filename based on state
+            const rawFileName = isCustomImageUploaded 
+                ? `my-transformation-${activeRole.title.replace(/\s+/g, '-').toLowerCase()}`
+                : `family-transformation-${activeRole.title.replace(/\s+/g, '-').toLowerCase()}`;
+            const fileName = `${rawFileName}.png`;
+
+            showToast("準備下載", "正在包裝並導出您美麗的職涯照片...", "bg-teal-500");
+
+            // Safe handle for base64 / normal URL
+            if (imgSrc.startsWith('data:')) {
+                // Base64 direct download trigger
+                const link = document.createElement('a');
+                link.href = imgSrc;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast("下載成功", "照片已成功導出至您的下載夾！", "bg-emerald-500");
+            } else {
+                // Cloud / absolute URL handling (Fetch to Blob bypass CORS if possible)
+                fetch(imgSrc, { mode: 'cors' })
+                    .then(response => {
+                        if (!response.ok) throw new Error("網路連線限制");
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        const blobUrl = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = blobUrl;
+                        link.download = fileName;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(blobUrl);
+                        showToast("下載成功", "大變身照片導出成功！", "bg-emerald-500");
+                    })
+                    .catch(err => {
+                        console.warn("Blob 下載遭 CORS 攔截，回退至新分頁開啟方案", err);
+                        // Safe sandbox fallback: Open in a new tab for manual right-click saving
+                        const newWindow = window.open();
+                        if (newWindow) {
+                            newWindow.document.write(`
+                                <html lang="zh-TW">
+                                <head>
+                                    <title>另存您的轉職變身照片</title>
+                                    <style>
+                                        body { margin:0; background:#0f172a; display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:100vh; font-family:sans-serif; color:#94a3b8; }
+                                        img { max-width:90%; max-height:80vh; border-radius:12px; border:2px solid #2dd4bf; box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+                                        p { margin-top:20px; font-size:16px; font-weight:bold; letter-spacing:1px; }
+                                    </style>
+                                </head>
+                                <body>
+                                    <img src="${imgSrc}" alt="變身照片">
+                                    <p>✨ 請在照片上點選滑鼠右鍵「另存圖片」進行儲存 ✨</p>
+                                </body>
+                                </html>
+                            `);
+                            newWindow.document.close();
+                            showToast("已在新分頁開啟", "請在新分頁右鍵另存圖片即可！", "bg-amber-500");
+                        } else {
+                            showToast("下載限制", "彈出式視窗被瀏覽器封鎖，請允許後重新下載，或直接手動截圖。", "bg-rose-600");
+                        }
+                    });
+            }
+        }
+
+        // New Feature: Download Dynamic Career Report (.doc - fully Google Docs compatible)
+        function downloadCareerReport() {
+            const activeRole = rolesData[selectedRoleIndex];
+            
+            // Build Google Document (HTML formatted inline stylesheet, perfectly render in Word/Drive)
+            const docContent = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="utf-8">
+                <title>AI 平行宇宙職涯特質綜合對比報告 - ${activeRole.title}</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        line-height: 1.6;
+                        color: #333333;
+                        margin: 40px;
+                        background-color: #ffffff;
+                    }
+                    .header {
+                        text-align: center;
+                        border-bottom: 3px solid #2c9096;
+                        padding-bottom: 20px;
+                        margin-bottom: 30px;
+                    }
+                    h1 {
+                        color: #143b3f;
+                        font-size: 26px;
+                        margin-bottom: 5px;
+                        font-weight: bold;
+                    }
+                    .subtitle {
+                        color: #2c9096;
+                        font-size: 14px;
+                        margin-top: 0;
+                    }
+                    .meta-info {
+                        background-color: #f0f7f7;
+                        border-left: 5px solid #2c9096;
+                        padding: 15px;
+                        margin-bottom: 30px;
+                        border-radius: 4px;
+                    }
+                    .meta-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                    }
+                    .meta-table td {
+                        padding: 6px 12px;
+                        font-size: 14px;
+                    }
+                    .section-title {
+                        color: #143b3f;
+                        border-bottom: 1.5px solid #cbd5e0;
+                        padding-bottom: 6px;
+                        margin-top: 35px;
+                        margin-bottom: 15px;
+                        font-size: 18px;
+                        font-weight: bold;
+                    }
+                    .trait-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 30px;
+                    }
+                    .trait-table th {
+                        background-color: #2c9096;
+                        color: #ffffff;
+                        text-align: left;
+                        padding: 12px 10px;
+                        font-size: 14px;
+                    }
+                    .trait-table td {
+                        padding: 12px 10px;
+                        border-bottom: 1px solid #edf2f7;
+                        font-size: 14px;
+                        vertical-align: middle;
+                    }
+                    .badge {
+                        background-color: #e6fffa;
+                        color: #234e52;
+                        padding: 4px 8px;
+                        border-radius: 4px;
+                        font-weight: bold;
+                        font-size: 13px;
+                    }
+                    .advice-box {
+                        background-color: #f7fafc;
+                        border: 1px solid #e2e8f0;
+                        border-radius: 8px;
+                        padding: 20px;
+                        margin-bottom: 30px;
+                        font-size: 14px;
+                        line-height: 1.7;
+                        color: #2d3748;
+                    }
+                    .path-container {
+                        width: 100%;
+                        margin-top: 20px;
+                        margin-bottom: 30px;
+                    }
+                    .path-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                    }
+                    .path-step {
+                        background-color: #f7fafc;
+                        border: 1px solid #e2e8f0;
+                        padding: 15px;
+                        text-align: center;
+                        border-radius: 6px;
+                        font-weight: bold;
+                        color: #4a5568;
+                        width: 28%;
+                        font-size: 13px;
+                    }
+                    .path-arrow {
+                        text-align: center;
+                        vertical-align: middle;
+                        width: 8%;
+                        font-size: 20px;
+                        color: #2c9096;
+                        font-weight: bold;
+                    }
+                    .action-list {
+                        padding-left: 20px;
+                        margin-bottom: 30px;
+                        font-size: 14px;
+                        line-height: 1.8;
+                        color: #2d3748;
+                    }
+                    .action-list li {
+                        margin-bottom: 10px;
+                    }
+                    .quote-box {
+                        font-style: italic;
+                        color: #4a5568;
+                        text-align: center;
+                        padding: 15px;
+                        background-color: #f7fafc;
+                        border-top: 2px dashed #cbd5e0;
+                        border-bottom: 2px dashed #cbd5e0;
+                        margin-top: 40px;
+                        font-size: 15px;
+                    }
+                    .footer {
+                        text-align: center;
+                        font-size: 11px;
+                        color: #a0aec0;
+                        margin-top: 60px;
+                        border-top: 1px solid #edf2f7;
+                        padding-top: 20px;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>AI 平行宇宙職涯特質綜合對比報告</h1>
+                    <p class="subtitle">聚餐平行宇宙工作室 — 智慧人才發展評測系統</p>
+                </div>
+
+                <div class="meta-info">
+                    <table class="meta-table">
+                        <tr>
+                            <td><strong>評測時間：</strong>2026年5月19日</td>
+                            <td><strong>照片格式：</strong>黃金 4:3 規格</td>
+                        </tr>
+                        <tr>
+                            <td><strong>擬轉職務：</strong>${activeRole.title}</td>
+                            <td><strong>綜合契合度：</strong>${activeRole.stats.fit}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="section-title">📊 職位核心特質維度分析</div>
+                <table class="trait-table">
+                    <thead>
+                        <tr style="background-color: #2c9096;">
+                            <th style="color: #ffffff; padding: 10px;">特質評測維度</th>
+                            <th style="color: #ffffff; padding: 10px; text-align: center;">契合數值</th>
+                            <th style="color: #ffffff; padding: 10px;">評測指標狀態</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>專業技能契合度</strong></td>
+                            <td style="text-align: center; color: #319795; font-weight: bold;">${activeRole.traits.skill}%</td>
+                            <td><span class="badge" style="background-color: #e6fffa; color: #1d4ed8;">特高契合 (Expert)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>細心與耐勞程度</strong></td>
+                            <td style="text-align: center; color: #dd6b20; font-weight: bold;">${activeRole.traits.grit}%</td>
+                            <td><span class="badge" style="background-color: #feebc8; color: #c05621;">高度適應 (High)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>壓力適應與變通性</strong></td>
+                            <td style="text-align: center; color: #00b5d8; font-weight: bold;">${activeRole.traits.stress}%</td>
+                            <td><span class="badge" style="background-color: #e0f7fa; color: #006064;">卓越彈性 (Excellent)</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>溝通與協作能力</strong></td>
+                            <td style="text-align: center; color: #4c51bf; font-weight: bold;">${activeRole.traits.team}%</td>
+                            <td><span class="badge" style="background-color: #e0e7ff; color: #3730a3;">領袖潛質 (Leader)</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="section-title">💡 AI 專家綜合建議與解析</div>
+                <div class="advice-box">
+                    ${activeRole.advice}
+                </div>
+
+                <div class="section-title">🎯 具體精進與實踐指南 (如何努力)</div>
+                <ul class="action-list">
+                    ${activeRole.actionPlan.map(plan => `<li><strong>積極實踐：</strong>${plan}</li>`).join('')}
+                </ul>
+
+                <div class="section-title">🚀 黃金職涯晉升路徑</div>
+                <div class="path-container">
+                    <table class="path-table">
+                        <tr>
+                            <td class="path-step">${activeRole.path[0]}</td>
+                            <td class="path-arrow">➔</td>
+                            <td class="path-step" style="background-color: #ebf8ff; border-color: #bee3f8; color: #2b6cb0;">${activeRole.path[1]}</td>
+                            <td class="path-arrow">➔</td>
+                            <td class="path-step" style="background-color: #e6fffa; border-color: #b2f5ea; color: #234e52;">${activeRole.path[2]}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="quote-box">
+                    ${activeRole.quote}
+                </div>
+
+                <div class="footer">
+                    <p>※ 本報告採用 Google Doc (HTML DOC) 高度相容格式編譯，歡迎直接拖入 Google Drive 進行雲端協作編輯 ※</p>
+                </div>
+            </body>
+            </html>
+            `;
+
+            // Wrap as application/msword to force direct Google Doc download compatibility
+            const blob = new Blob([docContent], { type: 'application/msword;charset=utf-8' });
+            const fileName = `AI_職涯綜合建議報告_${activeRole.title.split(' ')[0]}.doc`;
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("報告導出成功", `職涯 Google 文件報告已成功下載！您可以直接上傳至 Google 雲端硬碟開啟。`, "bg-emerald-500");
+        }
+
+        // Focus and select role cards
+        function focusRole(index) {
+            selectedRoleIndex = index;
+            const role = rolesData[index];
+            if (!role) return;
+
+            // 1. If currently in Side-by-Side or Morph, bring user back to Slider for optimal interactive feel
+            if (currentMode !== 'slider') {
+                switchMode('slider');
+            }
+
+            // 2. If it's the PRESET image, slide the comparison handle automatically to showcase selected character details
+            if (!isCustomImageUploaded) {
+                const targetPercent = (role.posMin + role.posMax) / 2;
+                let currentPercent = parseFloat(sliderLine.style.left) || 50;
+                
+                let step = (targetPercent - currentPercent) / 10;
+                let count = 0;
+                const animateSlide = setInterval(() => {
+                    currentPercent += step;
+                    afterClip.style.width = `${currentPercent}%`;
+                    sliderLine.style.left = `${currentPercent}%`;
+                    count++;
+                    if (count >= 10) {
+                        clearInterval(animateSlide);
+                        afterClip.style.width = `${targetPercent}%`;
+                        sliderLine.style.left = `${targetPercent}%`;
+                    }
+                }, 16);
+            }
+
+            // 3. Highlight selected job card in the sidebar
+            document.querySelectorAll('.role-card').forEach(card => {
+                card.classList.remove('border-teal-500', 'scale-[1.02]', 'bg-slate-800');
+                card.classList.add('border-slate-700', 'bg-slate-800/60');
+            });
+            const activeCard = document.getElementById(`role-card-${index}`);
+            if (activeCard) {
+                activeCard.classList.remove('border-slate-700', 'bg-slate-800/60');
+                activeCard.classList.add('border-teal-500', 'bg-slate-800', 'scale-[1.02]');
+                activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            // 4. Update information overlay panel details
+            document.getElementById('panel-icon').innerHTML = `<i class="fa-solid ${role.icon}"></i>`;
+            const colorMap = {
+                teal: 'from-teal-500 to-emerald-400 text-slate-950',
+                indigo: 'from-indigo-500 to-blue-400 text-white',
+                emerald: 'from-emerald-500 to-teal-400 text-slate-950',
+                amber: 'from-amber-500 to-yellow-400 text-slate-950',
+                rose: 'from-rose-500 to-pink-400 text-white',
+                cyan: 'from-cyan-500 to-blue-400 text-slate-950',
+                purple: 'from-purple-500 to-fuchsia-400 text-white',
+                pink: 'from-pink-500 to-rose-400 text-white',
+                blue: 'from-blue-500 to-cyan-400 text-white',
+                slate: 'from-slate-500 to-gray-400 text-white',
+                red: 'from-red-600 to-orange-500 text-white',
+                orange: 'from-orange-500 to-amber-400 text-slate-950'
+            };
+            document.getElementById('panel-icon').className = `w-14 h-14 bg-gradient-to-tr ${colorMap[role.color]} rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg`;
+            
+            document.getElementById('panel-label').innerText = role.label;
+            document.getElementById('panel-title').innerText = role.title;
+            document.getElementById('panel-desc').innerText = role.desc;
+            
+            document.getElementById('stat-phy').innerText = role.stats.phy;
+            document.getElementById('stat-end').innerText = role.stats.end;
+            document.getElementById('stat-fit').innerText = role.stats.fit;
+
+            // 5. Update Career Trait Panel (New Feature)
+            document.getElementById('trait-skill-val').innerText = `${role.traits.skill}%`;
+            document.getElementById('trait-skill-bar').style.width = `${role.traits.skill}%`;
+
+            document.getElementById('trait-grit-val').innerText = `${role.traits.grit}%`;
+            document.getElementById('trait-grit-bar').style.width = `${role.traits.grit}%`;
+
+            document.getElementById('trait-stress-val').innerText = `${role.traits.stress}%`;
+            document.getElementById('trait-stress-bar').style.width = `${role.traits.stress}%`;
+
+            document.getElementById('trait-team-val').innerText = `${role.traits.team}%`;
+            document.getElementById('trait-team-bar').style.width = `${role.traits.team}%`;
+
+            document.getElementById('analysis-text').innerText = role.advice;
+            
+            // Populating actionable plan list
+            const actionPlanList = document.getElementById('action-plan-list');
+            actionPlanList.innerHTML = '';
+            role.actionPlan.forEach(plan => {
+                const li = document.createElement('li');
+                li.className = "flex items-start gap-2";
+                li.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-500 mt-0.5"></i> <span class="font-medium">${plan}</span>`;
+                actionPlanList.appendChild(li);
+            });
+
+            document.getElementById('path-step-1').innerText = role.path[0];
+            document.getElementById('path-step-2').innerText = role.path[1];
+            document.getElementById('path-step-3').innerText = role.path[2];
+
+            // 6. Update Call to Action Subtitle
+            if (isCustomImageUploaded) {
+                document.getElementById('btn-ai-subtitle').innerText = `將 4:3 照片 ➔ 生成【${role.title}】！`;
+                document.getElementById('active-spotlight-info').innerHTML = `
+                    選定職業：<span class="text-emerald-400 font-bold">${role.title}</span> 💼
+                `;
+            } else {
+                document.getElementById('btn-ai-subtitle').innerText = `請先選取右側想更換的職位卡`;
+                document.getElementById('active-spotlight-info').innerHTML = `
+                    目前定位：<span class="text-teal-400 font-bold">${role.title}</span> 🔍
+                `;
+            }
+        }
+
+        // Toast Notification system to replace blocked window.alert()
+        let toastTimeout = null;
+        function showToast(title, message, bgColor = "bg-teal-500") {
+            const toast = document.getElementById('custom-toast');
+            const tTitle = document.getElementById('toast-title');
+            const tBody = document.getElementById('toast-body');
+            const wrapper = document.getElementById('toast-icon-wrapper');
+
+            tTitle.innerText = title;
+            tBody.innerText = message;
+            
+            wrapper.className = `w-8 h-8 rounded-full flex items-center justify-center text-slate-950 text-sm font-black ${bgColor}`;
+
+            // Trigger slide-up
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 4000);
+        }
+
+        // Toggle Sidebar visibility
+        let isSidebarHidden = false;
+        function toggleSidebarView() {
+            const container = document.getElementById('sidebar-role-container');
+            const btn = document.getElementById('btn-toggle-sidebar');
+            isSidebarHidden = !isSidebarHidden;
+            if (isSidebarHidden) {
+                container.classList.add('opacity-0', 'max-h-0');
+                container.classList.remove('max-h-[60vh]', 'lg:max-h-[580px]');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i> 顯示名單`;
+            } else {
+                container.classList.remove('opacity-0', 'max-h-0');
+                container.classList.add('max-h-[60vh]', 'lg:max-h-[580px]');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i> 隱藏名單`;
+            }
+        }
+
+        // Toggle Morph Mode Image
+        function toggleMorph() {
+            const beforeImg = document.getElementById('morph-img-before');
+            const afterImg = document.getElementById('morph-img-after');
+            const badge = document.getElementById('morph-badge');
+            
+            isMorphed = !isMorphed;
+            
+            if (isMorphed) {
+                beforeImg.style.opacity = '0';
+                afterImg.style.opacity = '1';
+                badge.innerText = isCustomImageUploaded ? "目前狀態：📸 職業形象 (After)" : "目前狀態：💼 全員轉職上工中！";
+                badge.className = "absolute bottom-6 left-6 bg-teal-500 border border-white text-slate-950 px-4 py-2 rounded-xl text-sm font-bold shadow-lg transition-all";
+            } else {
+                beforeImg.style.opacity = '1';
+                afterImg.style.opacity = '0';
+                badge.innerText = isCustomImageUploaded ? "目前狀態：📸 您上傳的原圖 (Before)" : "目前狀態：🍽️ 溫馨家庭聚餐";
+                badge.className = "absolute bottom-6 left-6 bg-black/80 border border-teal-500/50 backdrop-blur-md px-4 py-2 rounded-xl text-sm text-teal-300 font-semibold transition-all";
+            }
+        }
+
+        // Switch layouts (Slider, Morph, Side)
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // Hide all viewports
+            document.getElementById('view-slider').classList.add('hidden');
+            document.getElementById('view-morph').classList.add('hidden');
+            document.getElementById('view-side').classList.add('hidden');
+            
+            // Reset buttons style
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.className = "mode-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 text-teal-300 hover:bg-teal-950/40";
+            });
+
+            // Show active viewport and style active button
+            if (mode === 'slider') {
+                document.getElementById('view-slider').classList.remove('hidden');
+                document.getElementById('btn-slider').className = "mode-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 bg-teal-600 text-white shadow-lg shadow-teal-950";
+                document.getElementById('guide-text').innerText = "左右拖曳中央的分隔線，即時觀察微妙的前後改變！";
+            } else if (mode === 'morph') {
+                document.getElementById('view-morph').classList.remove('hidden');
+                document.getElementById('btn-morph').className = "mode-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 bg-teal-600 text-white shadow-lg shadow-teal-950";
+                document.getElementById('guide-text').innerText = "點擊右下角按鈕享受平滑過渡身分轉變動畫！";
+            } else if (mode === 'side') {
+                document.getElementById('view-side').classList.remove('hidden');
+                document.getElementById('btn-side').className = "mode-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 bg-teal-600 text-white shadow-lg shadow-teal-950";
+                document.getElementById('guide-text').innerText = "左右兩側完美呈現，一目了然所有對比細節。";
+            }
+        }
+
+        // Interactive slider dragging mechanism
+        const viewSlider = document.getElementById('view-slider');
+        const afterClip = document.getElementById('after-clip-container');
+        const sliderLine = document.getElementById('slider-line');
+
+        function updateSlider(clientX) {
+            const rect = viewSlider.getBoundingClientRect();
+            let positionX = clientX - rect.left;
+            
+            if (positionX < 0) positionX = 0;
+            if (positionX > rect.width) positionX = rect.width;
+            
+            const percentage = (positionX / rect.width) * 100;
+            
+            afterClip.style.width = `${percentage}%`;
+            sliderLine.style.left = `${percentage}%`;
+        }
+
+        // Mouse Drag Handlers
+        viewSlider.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            updateSlider(e.clientX);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            updateSlider(e.clientX);
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // Touch Drag Handlers (Mobile Compatibility)
+        viewSlider.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            updateSlider(e.touches[0].clientX);
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            updateSlider(e.touches[0].clientX);
+        });
+
+        window.addEventListener('touchend', () => {
+            isDragging = false;
+        });
+
+        // Window load initializer
+        window.onload = function() {
+            afterClip.style.width = '50%';
+            sliderLine.style.left = '50%';
+        }
+    </script>
+</body>
+</html>
